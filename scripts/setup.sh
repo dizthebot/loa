@@ -182,7 +182,7 @@ main() {
             TMP_DIRS+=("$TMP_LLAMA_DIR")
             LLAMA_GO_COMMIT=$(echo "$LLAMA_GO_VER" | awk -F'-' '{print $NF}')
             git clone https://github.com/liminalpurple/llama-go.git "$TMP_LLAMA_DIR" >/dev/null 2>&1
-            (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" >/dev/null 2>&1 && git submodule update --init --recursive >/dev/null 2>&1 && make libbinding.a >/dev/null 2>&1) || echo "Warning: Binding compilation may have failed."
+            (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" >/dev/null 2>&1 && git submodule update --init --recursive >/dev/null 2>&1 && sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DLLAMA_OPENSSL=OFF/g' Makefile && CMAKE_BUILD_PARALLEL_LEVEL=$(nproc 2>/dev/null || echo 2) make libbinding.a >/dev/null 2>&1) || echo "Warning: Binding compilation may have failed."
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR"
             export LIBRARY_PATH="$TMP_LLAMA_DIR"
         fi
