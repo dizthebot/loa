@@ -54,11 +54,11 @@ jobs:
               sed -i 's/-march=native -mtune=native//g' Makefile
               sed -i 's/-mcpu=native//g' Makefile
               if [ "${{ matrix.goarch }}" = "arm64" ]; then
-                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DGGML_NATIVE=OFF/g' Makefile
+                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=OFF/g' Makefile
               else
-                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DGGML_NATIVE=OFF -DGGML_AVX512=OFF/g' Makefile
+                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF/g' Makefile
               fi
-              make libbinding.a
+              CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make libbinding.a
             )
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR"
             export LIBRARY_PATH="$TMP_LLAMA_DIR"

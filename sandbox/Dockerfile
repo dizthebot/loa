@@ -42,7 +42,7 @@ RUN if [ -d "./loa-src" ] && [ -f "./loa-src/go.mod" ]; then \
             TMP_LLAMA_DIR=$(mktemp -d) && \
             LLAMA_GO_COMMIT=$(echo "$LLAMA_GO_VER" | awk -F'-' '{print $NF}') && \
             git clone https://github.com/liminalpurple/llama-go.git "$TMP_LLAMA_DIR" && \
-            (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" && git submodule update --init --recursive && make libbinding.a) && \
+            (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" && git submodule update --init --recursive && sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DLLAMA_OPENSSL=OFF/g' Makefile && CMAKE_BUILD_PARALLEL_LEVEL=$(nproc) make libbinding.a) && \
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR" && export LIBRARY_PATH="$TMP_LLAMA_DIR"; \
         fi && \
         go build -tags localembed -o /usr/local/bin/loa ./cmd/loa; \
