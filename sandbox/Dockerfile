@@ -19,9 +19,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Symlink yarnpkg to yarn if needed
 RUN ln -s /usr/bin/yarnpkg /usr/local/bin/yarn || true
 
-# Install Go (latest)
-ENV GO_VERSION=1.23.0
-RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o go.tar.gz && \
+# Install Go
+ENV GO_VERSION=1.27.5
+RUN ARCH="$(dpkg --print-architecture)" && \
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o go.tar.gz && \
     tar -C /usr/local -xzf go.tar.gz && \
     rm go.tar.gz
 ENV PATH="/usr/local/go/bin:${PATH}"
@@ -36,11 +37,11 @@ COPY . /opt/sandbox_ctx
 RUN if [ -d "./loa-src" ] && [ -f "./loa-src/go.mod" ]; then \
         echo "Building from source..." && \
         cd ./loa-src && \
-        LLAMA_GO_VER=$(go list -m -f '{{.Version}}' github.com/tcpipuk/llama-go) && \
+        LLAMA_GO_VER=$(go list -m -f '{{.Version}}' github.com/liminalpurple/llama-go) && \
         if [ -n "$LLAMA_GO_VER" ]; then \
             TMP_LLAMA_DIR=$(mktemp -d) && \
             LLAMA_GO_COMMIT=$(echo "$LLAMA_GO_VER" | awk -F'-' '{print $NF}') && \
-            git clone https://github.com/tcpipuk/llama-go.git "$TMP_LLAMA_DIR" && \
+            git clone https://github.com/liminalpurple/llama-go.git "$TMP_LLAMA_DIR" && \
             (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" && git submodule update --init --recursive && make libbinding.a) && \
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR" && export LIBRARY_PATH="$TMP_LLAMA_DIR"; \
         fi && \

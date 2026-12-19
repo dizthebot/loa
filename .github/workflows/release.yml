@@ -28,7 +28,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.23.0" # Match the Dockerfile/setup version
+          go-version-file: go.mod
 
       - name: Install Cross-Compiler for ARM64
         if: matrix.goarch == 'arm64'
@@ -42,11 +42,11 @@ jobs:
           CC: ${{ matrix.goarch == 'arm64' && 'aarch64-linux-gnu-gcc' || 'gcc' }}
           CXX: ${{ matrix.goarch == 'arm64' && 'aarch64-linux-gnu-g++' || 'g++' }}
         run: |
-          LLAMA_GO_VER=$(go list -m -f '{{.Version}}' github.com/tcpipuk/llama-go)
+          LLAMA_GO_VER=$(go list -m -f '{{.Version}}' github.com/liminalpurple/llama-go)
           if [ -n "$LLAMA_GO_VER" ]; then
             TMP_LLAMA_DIR=$(mktemp -d)
             LLAMA_GO_COMMIT=$(echo "$LLAMA_GO_VER" | awk -F'-' '{print $NF}')
-            git clone https://github.com/tcpipuk/llama-go.git "$TMP_LLAMA_DIR"
+            git clone https://github.com/liminalpurple/llama-go.git "$TMP_LLAMA_DIR"
             (
               cd "$TMP_LLAMA_DIR"
               git checkout "$LLAMA_GO_COMMIT"
@@ -62,7 +62,7 @@ jobs:
             )
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR"
             export LIBRARY_PATH="$TMP_LLAMA_DIR"
-            go mod edit -replace github.com/tcpipuk/llama-go="$TMP_LLAMA_DIR"
+            go mod edit -replace github.com/liminalpurple/llama-go="$TMP_LLAMA_DIR"
           fi
           go build -tags localembed -o loa ./cmd/loa
 
@@ -72,11 +72,19 @@ jobs:
           
           # Move binary to package
           mv loa package/
+          chmod +x package/loa
           
           # Copy sandbox configuration
           cp -r sandbox/* package/sandbox/
+          chmod +x package/sandbox/run.sh package/sandbox/entrypoint.sh
           
-          # Compress everything into the final tar.gz archive
+          # Include installer, uninstaller, and license for manual release downloads
+          cp scripts/setup.sh package/setup.sh
+          cp scripts/uninstall.sh package/uninstall.sh
+          cp LICENSE package/LICENSE
+          chmod +x package/setup.sh package/uninstall.sh
+          
+          # Compress everything into the final tar.gz archive (preserving root layout for existing setup.sh compatibility)
           cd package
           tar -czvf ../${{ matrix.archive_name }} .
 
