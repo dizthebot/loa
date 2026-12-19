@@ -175,13 +175,13 @@ main() {
 
         echo "Building Loa from source (--local mode)..."
         # Compile llama-go bindings
-        LLAMA_GO_VER=$(cd "$REPO_ROOT" && go list -m -f '{{.Version}}' github.com/tcpipuk/llama-go)
+        LLAMA_GO_VER=$(cd "$REPO_ROOT" && go list -m -f '{{.Version}}' github.com/liminalpurple/llama-go)
         if [ -n "$LLAMA_GO_VER" ]; then
             echo "Compiling local embedding C++ bindings..."
             TMP_LLAMA_DIR=$(mktemp -d)
             TMP_DIRS+=("$TMP_LLAMA_DIR")
             LLAMA_GO_COMMIT=$(echo "$LLAMA_GO_VER" | awk -F'-' '{print $NF}')
-            git clone https://github.com/tcpipuk/llama-go.git "$TMP_LLAMA_DIR" >/dev/null 2>&1
+            git clone https://github.com/liminalpurple/llama-go.git "$TMP_LLAMA_DIR" >/dev/null 2>&1
             (cd "$TMP_LLAMA_DIR" && git checkout "$LLAMA_GO_COMMIT" >/dev/null 2>&1 && git submodule update --init --recursive >/dev/null 2>&1 && make libbinding.a >/dev/null 2>&1) || echo "Warning: Binding compilation may have failed."
             export C_INCLUDE_PATH="$TMP_LLAMA_DIR"
             export LIBRARY_PATH="$TMP_LLAMA_DIR"
