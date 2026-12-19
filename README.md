@@ -56,7 +56,20 @@ The setup script installs Loa under `~/.loa/bin`, installs/downloads `ast-grep`,
 curl -fsSL https://raw.githubusercontent.com/laughingmandev/loa/main/scripts/setup.sh | bash
 ```
 
-The installer is plain shell and can be inspected directly at [`scripts/setup.sh`](scripts/setup.sh) before running it.
+The installer is plain shell and can be inspected directly at [`scripts/setup.sh`](scripts/setup.sh) before running it. It also installs [`uninstall.sh`](scripts/uninstall.sh) to `~/.loa/uninstall.sh`.
+
+**Install from a downloaded release archive**
+
+If you manually download a release archive (`loa-linux-amd64.tar.gz` or `loa-linux-arm64.tar.gz`) from the GitHub Releases page, extract it into a directory and run the bundled `setup.sh`:
+
+```bash
+mkdir -p loa-release
+tar -xzf loa-linux-amd64.tar.gz -C loa-release
+cd loa-release
+bash setup.sh
+```
+
+`setup.sh` automatically detects the bundled `loa` binary and `sandbox/` files next to it and installs them directly without re-downloading from GitHub.
 
 **Build from source**
 
@@ -83,7 +96,7 @@ loa-sandbox
 
 The sandbox publishes the Loa UI on port `8104` and mounts the current project at `/workspace` read/write.
 
-The current sandbox launcher uses an already-installed compatible Linux ELF Loa binary when available. Its source-build fallback expects a developer source checkout at a specific local path, so the current sandbox launcher should not be treated as a general macOS/Windows bootstrap mechanism.
+The sandbox launcher uses an installed compatible Linux ELF Loa binary (`~/.loa/bin/loa`, a sibling `../loa` binary inside an extracted release archive, or `loa` in `PATH`) when available, or builds from a source checkout when run from inside a cloned repository (or with `LOA_SRC` set). It should not be treated as a general macOS/Windows bootstrap mechanism.
 
 #### Host mode
 

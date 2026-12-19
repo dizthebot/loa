@@ -72,11 +72,19 @@ jobs:
           
           # Move binary to package
           mv loa package/
+          chmod +x package/loa
           
           # Copy sandbox configuration
           cp -r sandbox/* package/sandbox/
+          chmod +x package/sandbox/run.sh package/sandbox/entrypoint.sh
           
-          # Compress everything into the final tar.gz archive
+          # Include installer, uninstaller, and license for manual release downloads
+          cp scripts/setup.sh package/setup.sh
+          cp scripts/uninstall.sh package/uninstall.sh
+          cp LICENSE package/LICENSE
+          chmod +x package/setup.sh package/uninstall.sh
+          
+          # Compress everything into the final tar.gz archive (preserving root layout for existing setup.sh compatibility)
           cd package
           tar -czvf ../${{ matrix.archive_name }} .
 

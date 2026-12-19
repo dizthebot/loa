@@ -21,7 +21,8 @@ RUN ln -s /usr/bin/yarnpkg /usr/local/bin/yarn || true
 
 # Install Go (latest)
 ENV GO_VERSION=1.23.0
-RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o go.tar.gz && \
+RUN ARCH="$(dpkg --print-architecture)" && \
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${ARCH}.tar.gz" -o go.tar.gz && \
     tar -C /usr/local -xzf go.tar.gz && \
     rm go.tar.gz
 ENV PATH="/usr/local/go/bin:${PATH}"
