@@ -18,8 +18,8 @@ GROUP_NAME=${GROUP_NAME:-loa-group}
 # Modify the 'loa' user to match the given UID and GID
 usermod -u "$USER_ID" -g "$GROUP_ID" loa
 
-# Ensure the loa user owns its home directory and the config mount
-chown -R "loa:$GROUP_NAME" /home/loa || true
+# Ensure the loa user owns its home directory and writable config mount (ignore read-only mounts)
+chown -R "loa:$GROUP_NAME" /home/loa 2>/dev/null || true
 
 # If a command was passed, run it via gosu as the loa user
 if [ "$#" -gt 0 ]; then

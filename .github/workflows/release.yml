@@ -10,14 +10,17 @@ permissions:
 jobs:
   build:
     name: Build and Package
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - goos: linux
+          - runner: ubuntu-24.04
+            goos: linux
             goarch: amd64
             archive_name: loa-linux-amd64.tar.gz
-          - goos: linux
+          - runner: ubuntu-24.04-arm
+            goos: linux
             goarch: arm64
             archive_name: loa-linux-arm64.tar.gz
 
@@ -30,17 +33,13 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install Cross-Compiler for ARM64
-        if: matrix.goarch == 'arm64'
-        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
-
       - name: Build Loa Binary
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
           CGO_ENABLED: 1
-          CC: ${{ matrix.goarch == 'arm64' && 'aarch64-linux-gnu-gcc' || 'gcc' }}
-          CXX: ${{ matrix.goarch == 'arm64' && 'aarch64-linux-gnu-g++' || 'g++' }}
+          CC: gcc
+          CXX: g++
         run: |
           LLAMA_GO_VER=$(go list -m -f '{{.Version}}' github.com/liminalpurple/llama-go)
           if [ -n "$LLAMA_GO_VER" ]; then
@@ -54,7 +53,7 @@ jobs:
               sed -i 's/-march=native -mtune=native//g' Makefile
               sed -i 's/-mcpu=native//g' Makefile
               if [ "${{ matrix.goarch }}" = "arm64" ]; then
-                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=OFF/g' Makefile
+                sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DGGML_NATIVE=OFF -DLLAMA_OPENSSL=OFF/g' Makefile
               else
                 sed -i 's/cmake \.\.\/llama\.cpp/cmake ..\/llama.cpp -DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DLLAMA_OPENSSL=OFF/g' Makefile
               fi
